@@ -69,6 +69,7 @@ public class Nurse : Role
         
         List<ECharacterStatus> curable = new List<ECharacterStatus>();
         curable.Add(ECharacterStatus.Corrupted);
+        curable.Add(ECharacterStatus.Silenced);
         curable.Add(Accused.accused);
         curable.Add(Confused.confused);
         curable.Add(SwappedAlignment.turnedEvil);

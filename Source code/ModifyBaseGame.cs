@@ -18,6 +18,32 @@ using UnityEngine;
 namespace RiddlerMod;
 public class ModifyBaseGame
 {
+    //Bug report by Wingidon
+    [HarmonyPatch(typeof(Baron), nameof(Baron.SitNextToOutsider))]
+    private static class ChancellorMoveChange
+    {
+        private static bool Prefix(Baron __instance, Character charRef)
+        {
+            Il2CppSystem.Collections.Generic.List<Character> outsiders = MainMod.GetGameplayCurrentCharacters();
+            outsiders = Characters.Instance.FilterCharacterType(outsiders, ECharacterType.Outcast);
+
+            Character pickedOutsider = outsiders[UnityEngine.Random.Range(0, outsiders.Count)];
+            pickedOutsider.statuses.AddStatus(ECharacterStatus.MessedUpByEvil, charRef);
+
+            Il2CppSystem.Collections.Generic.List<Character> adjacentCharacters = Characters.Instance.GetAdjacentAliveCharacters(pickedOutsider);
+            Character pickedSwapCharacter = adjacentCharacters[UnityEngine.Random.Range(0, adjacentCharacters.Count)];
+            if (pickedSwapCharacter.dataRef.characterName == "Chancellor")
+            {
+                adjacentCharacters.Remove(pickedSwapCharacter);
+                pickedSwapCharacter = adjacentCharacters[0];
+            }
+            CharacterData pickedData = pickedSwapCharacter.dataRef;
+            pickedSwapCharacter.Init(charRef.dataRef);
+            charRef.Init(pickedData);
+            pickedSwapCharacter.DisableStartAbility();
+            return false;
+        }
+    }
     //this one is for Mediums to call out "#x is actually a <disguised outcast>" instead of "#x is a real <disguised outcast>"
     [HarmonyPatch(typeof(Lookout), nameof(Lookout.ConjourInfo))]
     private static class MediumDisguised
